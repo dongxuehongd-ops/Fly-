@@ -1,0 +1,38 @@
+-- 【GitHub 專用：行動版觸控飛行腳本】
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local root = char:WaitForChild("HumanoidRootPart")
+local camera = workspace.CurrentCamera
+
+local flying = true
+local speed = 45 -- 飛行速度，你可以自己改成想要的數字
+
+-- 關閉角色本身的物理撞擊與重力
+char.Humanoid.PlatformStand = true
+
+-- 建立核心動力推進器
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e5, 1e5, 1e5)
+bv.velocity = Vector3.new(0, 0, 0)
+bv.Parent = root
+
+local bg = Instance.new("BodyGyro")
+bg.maxTorque = Vector3.new(1e5, 1e5, 1e5)
+bg.cframe = root.CFrame
+bg.Parent = root
+
+-- 核心飛行循環邏輯
+task.spawn(function()
+    while flying and root and root.Parent do
+        -- 自動根據你手機畫面鏡頭面對的方向往前飄移
+        bv.velocity = camera.CFrame.LookVector * speed
+        bg.cframe = camera.CFrame
+        RunService.RenderStepped:Wait()
+    end
+end)
+
+print("專屬雲端飛行腳本已成功啟動！")
